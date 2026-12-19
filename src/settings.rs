@@ -297,11 +297,14 @@ pub struct FontSettings {
     pub display: FontChoice,
     pub text_scale: f32,
     pub button_text_scale: f32,
+    /// Button labels up (−) or down (+) from the automatic centre, as a share of the
+    /// label's size.
+    pub button_text_y: f32,
 }
 
 impl Default for FontSettings {
     fn default() -> Self {
-        Self { ui: FontChoice::default(), display: FontChoice::default(), text_scale: 1.0, button_text_scale: 1.0 }
+        Self { ui: FontChoice::default(), display: FontChoice::default(), text_scale: 1.0, button_text_scale: 1.0, button_text_y: 0.0 }
     }
 }
 
@@ -619,6 +622,7 @@ impl Settings {
         self.ui_scale = self.ui_scale.clamp(0.6, 2.0);
         self.fonts.text_scale = self.fonts.text_scale.clamp(0.5, 2.5);
         self.fonts.button_text_scale = self.fonts.button_text_scale.clamp(0.4, 2.5);
+        self.fonts.button_text_y = if self.fonts.button_text_y.is_finite() { self.fonts.button_text_y.clamp(-0.3, 0.3) } else { 0.0 };
         self.button_gap = self.button_gap.clamp(0.0, 40.0);
         self.edge_margin = self.edge_margin.clamp(0.0, 40.0);
         self.history_limit = self.history_limit.clamp(10, 100_000);
@@ -753,7 +757,9 @@ mod tests {
             t.visible = false;
         }
         s.active_tab = 9999;
+        s.fonts.button_text_y = 5.0;
         s.sanitize();
+        assert_eq!(s.fonts.button_text_y, 0.3);
         assert_eq!(s.ui_scale, 2.0);
         assert_eq!(s.button_gap, 0.0);
         assert_eq!(s.edge_margin, 40.0);
@@ -762,6 +768,10 @@ mod tests {
         assert_eq!(s.display.group, '\0', "group and decimal cannot be the same");
         assert!(s.tabs[0].visible, "one tab always stays on");
         assert_eq!(s.active_tab, s.tabs[0].id);
+        let mut s = Settings::default();
+        s.fonts.button_text_y = f32::NAN;
+        s.sanitize();
+        assert_eq!(s.fonts.button_text_y, 0.0);
         // An empty tab list gets the defaults back.
         let mut s = Settings { tabs: vec![], ..Settings::default() };
         s.sanitize();

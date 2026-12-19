@@ -188,6 +188,9 @@ pub struct App {
     zoom_resize: Option<(f32, [f32; 2])>,
     /// The taskbar is light (the window icon is then black, like BrowserCraft's).
     icon_light: Option<bool>,
+    /// Debug builds: a picture for the README (see shot.rs).
+    #[cfg(debug_assertions)]
+    shot: Option<crate::shot::Shot>,
     edge_dir: Option<ResizeDirection>,
     drag_tab: Option<u64>,
     pub now: f64,
@@ -262,6 +265,8 @@ impl App {
             pending_resize: None,
             zoom_resize: None,
             icon_light: None,
+            #[cfg(debug_assertions)]
+            shot: crate::shot::Shot::from_env(),
             edge_dir: None,
             drag_tab: None,
             now: 0.0,
@@ -1933,6 +1938,16 @@ impl eframe::App for App {
         self.now = ctx.input(|i| i.time);
         let before = (self.page, self.section, self.live_edit, self.modal.is_some(), self.icon_picker.is_some(), self.editor.tab, self.editor.selected);
         self.frame_setup(&ctx);
+        #[cfg(debug_assertions)]
+        if let Some((input, page)) = self.shot.as_mut().map(|s| (s.frame(&ctx), s.take_page())) {
+            if let Some(input) = input {
+                self.calc.paste(&input, self.s.display.decimal);
+                self.press(&Action::Equals, &ctx);
+            }
+            if let Some(sec) = page.and_then(|name| Section::ALL.into_iter().find(|s| s.label().eq_ignore_ascii_case(&name) || format!("{s:?}").eq_ignore_ascii_case(&name))) {
+                self.open_settings(&ctx, Some(sec));
+            }
+        }
         if self.updater.poll() {
             self.autosave(true);
             ctx.send_viewport_cmd(ViewportCommand::Close);

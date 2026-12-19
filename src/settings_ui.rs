@@ -436,6 +436,12 @@ impl App {
             row(ui, &p, "Button labels", "Text on calculator buttons (each button can change it too)", |ui| {
                 crate::widgets::slider(ui, &p, &mut self.s.fonts.button_text_scale, 0.5..=2.0, 0.05, |v| format!("{:.0}%", v * 100.0));
             });
+            row(ui, &p, "Button label position", "Centred by itself for every font; move it up or down from there", |ui| {
+                crate::widgets::slider(ui, &p, &mut self.s.fonts.button_text_y, -0.3..=0.3, 0.01, |v| {
+                    let pct = (v * 100.0).round();
+                    if pct == 0.0 { "Centred".into() } else if pct < 0.0 { format!("{:.0}% up", -pct) } else { format!("{pct:.0}% down") }
+                });
+            });
             row(ui, &p, "Smallest display text", "Before a long number is cut with …", |ui| {
                 crate::widgets::slider(ui, &p, &mut self.s.display.min_text, 10.0..=48.0, 1.0, |v| format!("{v:.0} pt"));
             });

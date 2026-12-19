@@ -9,7 +9,7 @@ use crate::settings::{Overflow, Settings};
 use crate::shapes::{self, CornerStyle};
 use crate::theme::{Palette, mix};
 use crate::widgets::{icon_char, icon_family};
-use eframe::egui::{self, Align2, Color32, FontId, Painter, Rect, Stroke, pos2, vec2};
+use eframe::egui::{self, Align2, Color32, FontId, Galley, Painter, Pos2, Rect, Stroke, pos2, vec2};
 
 /// The area a layout is drawn in, minus the outer margin.
 pub fn element_rect(area: Rect, layout: &Layout, rect: [f32; 4], gap: f32) -> Rect {
@@ -50,6 +50,38 @@ fn fit_size(painter: &Painter, text: &str, family: egui::FontFamily, size: f32, 
     }
     let w = painter.layout_no_wrap(text.to_string(), FontId::new(size, family), Color32::WHITE).size().x;
     if w <= max_w || w <= 0.0 { size } else { (size * max_w / w * 0.98).max(min) }
+}
+
+/// The drawn part of the letters (not the line box), relative to the galley's top-left.
+fn ink_rect(galley: &Galley) -> Option<Rect> {
+    let mut out: Option<Rect> = None;
+    for placed in &galley.rows {
+        for g in &placed.row.glyphs {
+            if g.uv_rect.is_nothing() {
+                continue;
+            }
+            let r = Rect::from_min_size(placed.pos + g.pos.to_vec2() + g.uv_rect.offset, g.uv_rect.size);
+            out = Some(out.map_or(r, |o| o.union(r)));
+        }
+    }
+    out
+}
+
+/// How far below the line box's middle the digits' middle is, in this font. egui centres
+/// the line box, so a font with a big descent or line gap puts the digits high.
+fn digit_offset(painter: &Painter, font: &FontId) -> f32 {
+    // All ten: in fonts with old-style figures the digits have different heights.
+    let digits = painter.layout_no_wrap("0123456789".into(), font.clone(), Color32::WHITE);
+    ink_rect(&digits).map_or(0.0, |r| r.center().y - digits.size().y / 2.0)
+}
+
+/// `text` centred on `center`, with the digits in the exact middle whatever the font
+/// ("." and "−" keep their usual place next to them), then moved by `nudge` × its size
+/// (Settings → Text → Button label position).
+fn centered_text(painter: &Painter, center: Pos2, text: &str, font: FontId, color: Color32, nudge: f32) {
+    let dy = digit_offset(painter, &font) - nudge * font.size;
+    let galley = painter.layout_no_wrap(text.to_string(), font, color);
+    painter.galley(center - galley.size() / 2.0 - vec2(0.0, dy), galley, color);
 }
 
 pub struct ButtonLook {
@@ -105,6 +137,7 @@ pub fn paint_button(painter: &Painter, rect: Rect, e: &Element, action: &Action,
     let max_w = (r.width() - 8.0).max(4.0);
     let fam = display_family();
     let ifam = icon_family(s.icon_style);
+    let nudge = s.fonts.button_text_y;
     match glyph {
         Some(g) if e.style.icon_only || text.is_empty() => {
             let size = (base * 1.1).min(r.height() * 0.6);
@@ -116,21 +149,23 @@ pub fn paint_button(painter: &Painter, rect: Rect, e: &Element, action: &Action,
                 let size = base * 0.8;
                 painter.text(r.center() - vec2(0.0, size * 0.45), Align2::CENTER_CENTER, g, FontId::new(size, ifam), ink);
                 let ts = fit_size(painter, &text, fam.clone(), size * 0.6, max_w, 7.0);
-                painter.text(r.center() + vec2(0.0, size * 0.55), Align2::CENTER_CENTER, &text, FontId::new(ts, fam), ink);
+                centered_text(painter, r.center() + vec2(0.0, size * 0.55), &text, FontId::new(ts, fam), ink, nudge);
             } else {
                 let label = format!("{g} {text}");
                 let size = fit_size(painter, &label, fam.clone(), base * 0.75, max_w, 7.0);
-                let galley = painter.layout_no_wrap(format!(" {text}"), FontId::new(size, fam), ink);
+                let font = FontId::new(size, fam);
+                let dy = digit_offset(painter, &font) - nudge * font.size;
+                let galley = painter.layout_no_wrap(format!(" {text}"), font, ink);
                 let ig = painter.layout_no_wrap(g.to_string(), FontId::new(size * 1.1, ifam), ink);
                 let total = ig.size().x + galley.size().x;
                 let x0 = r.center().x - total / 2.0;
                 painter.galley(pos2(x0, r.center().y - ig.size().y / 2.0), ig.clone(), ink);
-                painter.galley(pos2(x0 + ig.size().x, r.center().y - galley.size().y / 2.0), galley, ink);
+                painter.galley(pos2(x0 + ig.size().x, r.center().y - galley.size().y / 2.0 - dy), galley, ink);
             }
         }
         None => {
             let size = fit_size(painter, &text, fam.clone(), base, max_w, 7.0);
-            painter.text(r.center(), Align2::CENTER_CENTER, &text, FontId::new(size, fam), ink);
+            centered_text(painter, r.center(), &text, FontId::new(size, fam), ink, nudge);
         }
     }
 }

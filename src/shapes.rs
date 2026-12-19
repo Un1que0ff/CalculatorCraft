@@ -77,7 +77,10 @@ fn arc(out: &mut Vec<Pos2>, center: Pos2, r: f32, start: f32, steps: usize, powe
     // Quarter turn from `start` (radians), clockwise on screen (y down).
     for k in 0..=steps {
         let t = start + std::f32::consts::FRAC_PI_2 * k as f32 / steps as f32;
-        let (c, s) = (t.cos(), t.sin());
+        // cos(π/2) is not exactly 0 in f32, and the squircle's root turns that tiny error
+        // into a visible step backwards.
+        let snap = |v: f32| if v.abs() < 1e-5 { 0.0 } else { v };
+        let (c, s) = (snap(t.cos()), snap(t.sin()));
         let (x, y) = match power {
             Some(n) => (c.signum() * c.abs().powf(2.0 / n), s.signum() * s.abs().powf(2.0 / n)),
             None => (c, s),
@@ -131,6 +134,12 @@ pub fn outline(rect: Rect, style: &CornerStyle) -> Vec<Pos2> {
             CornerShape::Squircle => arc(&mut pts, centre, rad, start, steps * 2, Some(4.0)),
             _ => arc(&mut pts, centre, rad, start, steps, None),
         }
+    }
+    // Corners that meet (no straight edge between them) give the same point twice, and
+    // egui's convex fill draws spikes across the window from repeated points.
+    pts.dedup_by(|p, kept| (*p - *kept).length() < 0.05);
+    while pts.len() > 3 && (pts[0] - pts[pts.len() - 1]).length() < 0.05 {
+        pts.pop();
     }
     pts
 }
@@ -235,4 +244,68 @@ pub fn only(style: &CornerStyle, corners: [bool; 4]) -> CornerStyle {
 /// egui CornerRadius for ordinary widgets (menus, text fields) from a roundness in px.
 pub fn widget_radius(r: f32) -> CornerRadius {
     CornerRadius::same(r.round().clamp(0.0, 255.0) as u8)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eframe::egui::Vec2;
+
+    /// The real fill, through egui's tessellator: nothing may land outside the shape's box.
+    /// (A step backwards in the outline made egui's mitre joins shoot wedges across the
+    /// window, only at some button sizes.)
+    #[test]
+    fn fills_stay_inside() {
+        use eframe::egui::epaint::{TessellationOptions, Tessellator};
+        let mut bad = Vec::new();
+        for shape in [CornerShape::Squircle, CornerShape::Cut, CornerShape::Round] {
+            for ppp in [1.0, 1.25, 1.5, 2.0] {
+                let mut tess = Tessellator::new(ppp, TessellationOptions::default(), [1, 1], Vec::new());
+                for wi in 0..300 {
+                    let w = 30.0 + wi as f32 * 0.37;
+                    for h in [40.0, 85.3, 97.0, 120.0] {
+                        let rect = Rect::from_min_size(pos2(18.3, 283.7), vec2(w, h));
+                        for radius in [20.0, 60.0, 90.0] {
+                            let pts = outline(rect, &CornerStyle::new(shape, radius));
+                            let mut mesh = Mesh::default();
+                            tess.tessellate_shape(Shape::convex_polygon(pts, Color32::WHITE, Stroke::NONE), &mut mesh);
+                            if mesh.vertices.iter().any(|v| !rect.expand(3.0).contains(v.pos)) {
+                                bad.push(format!("{shape:?} {w}x{h} r{radius} at {ppp}x"));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(bad.is_empty(), "{} fills spill out, e.g. {:?}", bad.len(), &bad[..bad.len().min(6)]);
+    }
+
+    /// egui fills Squircle and Cut as convex polygons: a repeated point or a tiny step
+    /// backwards (where two corners meet with no straight edge between them) makes the
+    /// fill shoot spikes across the window.
+    #[test]
+    fn outlines_have_no_repeats_or_steps_back() {
+        for shape in CornerShape::ALL {
+            for (w, h) in [(80.0, 90.0), (90.0, 80.0), (60.0, 60.0), (120.0, 30.0), (30.5, 200.0), (79.3, 91.7)] {
+                for radius in [6.0, 40.0, 60.0, 90.0, 400.0] {
+                    for corners in [[true; 4], [true, true, false, false], [false, true, false, true]] {
+                        let rect = Rect::from_min_size(pos2(18.3, 283.7), vec2(w, h));
+                        let style = CornerStyle { shape, radius, corners };
+                        let pts = outline(rect, &style);
+                        let n = pts.len();
+                        let dir = |i: usize| -> Vec2 { (pts[(i + 1) % n] - pts[i % n]).normalized() };
+                        for i in 0..n {
+                            let edge = (pts[(i + 1) % n] - pts[i]).length();
+                            assert!(edge > 0.01, "{shape:?} {w}x{h} r{radius} {corners:?}: point {i} repeated");
+                            if shape != CornerShape::Scoop {
+                                let (a, b) = (dir(i), dir(i + 1));
+                                assert!(a.dot(b) > -0.01, "{shape:?} {w}x{h} r{radius} {corners:?}: turns back at point {}", i + 1);
+                                assert!(a.x * b.y - a.y * b.x > -0.01, "{shape:?} {w}x{h} r{radius} {corners:?}: not convex at point {}", i + 1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

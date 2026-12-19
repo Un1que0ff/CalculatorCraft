@@ -19,6 +19,8 @@ mod rates;
 mod settings;
 mod settings_ui;
 mod shapes;
+#[cfg(debug_assertions)]
+mod shot;
 mod storage;
 mod theme;
 mod updater;

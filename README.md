@@ -4,6 +4,10 @@ An open-source calculator for Windows, written in Rust (egui). It has a simple m
 
 **English** · [Русский](README.ru.md)
 
+![CalculatorCraft in eight accent colours](docs/screenshots/accents.png)
+
+*The dark theme in eight of the twelve accent colours: cyan (the default), violet, green, yellow, red, blue, orange and pink. You can also pick your own colour or use the Windows accent. Each picture is in [docs/screenshots](docs/screenshots).*
+
 ## Download
 
 Get **CalculatorCraftSetup.exe** from [Releases](https://github.com/Un1que0ff/CalculatorCraft/releases). It installs for your user only (no administrator rights) into `%LOCALAPPDATA%\Programs\CalculatorCraft` and adds a Start menu entry, plus a desktop shortcut if you want one. You can uninstall it from Windows Settings → Apps.
@@ -33,7 +37,7 @@ There is also a portable zip. Put an empty file named `portable.txt` next to `Ca
 - Dark and light themes (Darker, Dark, OLED, Light, Lighter, or follow Windows), ready-made colour themes, and your own colours for every part of the interface. The **BrowserCraft Outline** theme matches BrowserCraft: yellow accent, outlined tabs with a glow.
 - Three tab styles, as in BrowserCraft: filled, outline and underline.
 - Interface size from 60% to 200% (85% by default). The window grows and shrinks with it at once; the title bar keeps Windows' own size.
-- A font choice for the whole app (any font installed on your computer).
+- A font choice for the whole app (any font installed on your computer), and a separate one for the display and buttons. The digits on the buttons are centred for every font; a slider moves them up or down if you like.
 - Five icon styles: regular, bold, fill, light, thin.
 - The app icon is BrowserCraft's badger with a 7: white on a dark taskbar, black on a light one. It switches when you change the Windows mode.
 - Corner designs: square, round, squircle, cut, scoop, pill. The window itself gets the same corners.
@@ -87,6 +91,8 @@ cd installer; cargo build --release
 The setup embeds `target\release\CalculatorCraft.exe`, so build the app first.
 
 The app draws its window with OpenGL so that the rounded corners can be see-through. If OpenGL can't start, it opens again with DirectX by itself (you can force that with the environment variable `CALCULATORCRAFT_DIRECTX=1`).
+
+The screenshots are made by `tools\screenshots.ps1`: it runs a debug build from a separate portable folder (your own profile is not touched) once per accent colour and saves the pictures to `docs\screenshots`.
 
 ## Releases
 

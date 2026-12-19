@@ -108,7 +108,11 @@ pub fn scale_ui(ui: &mut Ui, k: f32) {
 pub fn slider(ui: &mut Ui, p: &Palette, value: &mut f32, range: std::ops::RangeInclusive<f32>, step: f32, text: impl Fn(f32) -> String) -> Response {
     let (min, max) = (*range.start(), *range.end());
     let h = 22.0;
-    let w = 170.0_f32.min(ui.available_width() - 56.0).max(80.0);
+    // Room for the widest value text, so a long one ("30% down") never pushes the row
+    // (and its card) past the window's edge.
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let label_w = [min, max, *value].into_iter().map(|v| ui.painter().layout_no_wrap(text(v), font.clone(), p.dim).size().x).fold(0.0, f32::max);
+    let w = 170.0_f32.min(ui.available_width() - label_w - 16.0).max(80.0);
     let r = h / 2.0;
     let mut resp = ui
         .horizontal(|ui| {
