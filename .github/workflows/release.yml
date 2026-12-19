@@ -1,0 +1,75 @@
+# Builds CalculatorCraft for Windows and publishes a GitHub release with
+#   CalculatorCraftSetup.exe and CalculatorCraft-<version>-windows-x64.zip
+# (the in-app update check looks for CalculatorCraftSetup.exe).
+#
+# Start it by pushing a tag  v<version>  (the version in Cargo.toml), or from
+# the Actions tab: "Release" -> Run workflow. Release notes come from
+# docs/release-notes/<version>.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Version
+        id: v
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add x86_64-pc-windows-msvc
+      - name: Tests
+        run: cargo test
+      - name: Build CalculatorCraft.exe
+        shell: pwsh
+        run: |
+          # Same flags as build.bat: static C runtime, no local folder paths in the exe.
+          $f = @('-Ctarget-feature=+crt-static', ('--remap-path-prefix=' + (Get-Location).Path + '=.'))
+          $env:CARGO_ENCODED_RUSTFLAGS = $f -join [char]0x1f
+          cargo build --release
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Build CalculatorCraftSetup.exe
+        shell: pwsh
+        run: |
+          Push-Location installer
+          $f = @('-Ctarget-feature=+crt-static', ('--remap-path-prefix=' + (Split-Path (Get-Location).Path) + '=.'))
+          $env:CARGO_ENCODED_RUSTFLAGS = $f -join [char]0x1f
+          cargo build --release
+          if ($LASTEXITCODE) { exit 1 }
+          Pop-Location
+      - name: Package
+        shell: pwsh
+        run: |
+          $v = "${{ steps.v.outputs.version }}"
+          New-Item -ItemType Directory -Force out/CalculatorCraft | Out-Null
+          Copy-Item target/release/CalculatorCraft.exe out/CalculatorCraft/
+          Copy-Item LICENSE out/CalculatorCraft/
+          Compress-Archive -Path out/CalculatorCraft -DestinationPath "out/CalculatorCraft-$v-windows-x64.zip"
+          Copy-Item installer/target/release/CalculatorCraftSetup.exe out/
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.v.outputs.version }}"
+          $notes = "docs/release-notes/$v.md"
+          if (-not (Test-Path $notes)) { "CalculatorCraft $v" | Set-Content -Encoding utf8 $notes }
+          $files = @("out/CalculatorCraftSetup.exe", "out/CalculatorCraft-$v-windows-x64.zip")
+          gh release view "v$v" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "v$v" @files --clobber
+            gh release edit "v$v" --notes-file $notes
+          } else {
+            gh release create "v$v" @files --title "CalculatorCraft $v" --notes-file $notes --target "$env:GITHUB_SHA"
+          }
+          if ($LASTEXITCODE) { exit 1 }

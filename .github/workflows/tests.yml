@@ -1,0 +1,36 @@
+# Tests on every push and pull request: unit tests, the release build of the app
+# and the setup, then on a real Windows machine a silent install and uninstall
+# (tests/windows/setup-test.ps1).
+name: Tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add x86_64-pc-windows-msvc
+      - name: Unit tests
+        run: cargo test
+      - name: Build CalculatorCraft.exe and the setup
+        shell: pwsh
+        run: |
+          cargo build --release
+          if ($LASTEXITCODE) { exit 1 }
+          Push-Location installer
+          cargo build --release
+          if ($LASTEXITCODE) { exit 1 }
+          Pop-Location
+      - name: Install and uninstall
+        shell: pwsh
+        run: ./tests/windows/setup-test.ps1

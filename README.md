@@ -90,7 +90,7 @@ The app draws its window with OpenGL so that the rounded corners can be see-thro
 
 ## Releases
 
-Run `build.bat`, then publish `dist\CalculatorCraftSetup.exe` and a zip of `dist\CalculatorCraft.exe` as a GitHub release tagged `v<version>` (the version in `Cargo.toml`), with the notes from `docs/release-notes/<version>.md`. The in-app update looks for `CalculatorCraftSetup.exe` in the latest release.
+Push a tag `v<version>` (the version in `Cargo.toml`). GitHub Actions then builds the app and the setup and publishes them. Release notes come from `docs/release-notes/<version>.md`.
 
 ## License
 

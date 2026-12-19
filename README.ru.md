@@ -90,7 +90,7 @@ cd installer; cargo build --release
 
 ## Выпуск версий
 
-Запустите `build.bat`, затем опубликуйте `dist\CalculatorCraftSetup.exe` и zip с `dist\CalculatorCraft.exe` как релиз GitHub с тегом `v<версия>` (версия из `Cargo.toml`) и описанием из `docs/release-notes/<версия>.md`. Обновление в программе ищет `CalculatorCraftSetup.exe` в последнем релизе.
+Отправьте тег `v<версия>` (версия из `Cargo.toml`). GitHub Actions соберёт программу и установщик и опубликует их. Описание версии берётся из `docs/release-notes/<версия>.md`.
 
 ## Лицензия
 
