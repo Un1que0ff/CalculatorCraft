@@ -1,0 +1,6 @@
+# build output (the exe and the setup are published on the Releases page)
+/target/
+/installer/target/
+/dist/
+*.log
+*.part
