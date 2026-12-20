@@ -1,0 +1,31 @@
+{
+  "about": "Units tab: OLED black, cyan accent, round corners, Leelawadee UI",
+  "tabs": [
+    "Converter",
+    "Basic",
+    "Sizes",
+    "Currency"
+  ],
+  "settings": {
+    "theme": "Oled",
+    "accent": "Default",
+    "corners": {
+      "shape": "Round",
+      "radius": 16,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "ui_roundness": 12,
+    "fonts": {
+      "ui": {
+        "family": "Leelawadee UI",
+        "path": "C:\\Windows\\Fonts\\LeelawUI.ttf",
+        "index": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "about": "Square corners, the Retro LCD theme, memory keys and 00, Consolas",
+  "input": "12.5*8",
+  "tabs": [
+    "Basic",
+    "Converter",
+    "Currency"
+  ],
+  "settings": {
+    "theme": "Light",
+    "accent": {
+      "Color": "#3d5a3d"
+    },
+    "colors_light": {
+      "Display": "#9bbc0f",
+      "DisplayText": "#0f380f",
+      "ExprText": "#306230",
+      "WindowBg": "#c4cfa1",
+      "Digit": "#d8e0b8",
+      "Function": "#b8c394",
+      "Toolbar": "#b0bb8c",
+      "Tab": "#c4cfa1",
+      "Panel": "#d8e0b8",
+      "Field": "#e4ead0",
+      "Lines": "#a3ae80"
+    },
+    "corners": {
+      "shape": "Square",
+      "radius": 0,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "display_corners": {
+      "shape": "Square",
+      "radius": 0,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "button_gap": 5,
+    "fonts": {
+      "display": {
+        "family": "Consolas",
+        "path": "C:\\Windows\\Fonts\\consola.ttf",
+        "index": 0
+      }
+    }
+  },
+  "layout": {
+    "cols": 4,
+    "rows": 7,
+    "keys": [
+      ["Display", 0, 0, 4, 1.5],
+      ["MemClear", 0, 1.5, 1, 0.5],
+      ["MemRecall", 1, 1.5, 1, 0.5],
+      ["MemAdd", 2, 1.5, 1, 0.5],
+      ["MemSub", 3, 1.5, 1, 0.5],
+      ["Clear", 0, 2, 1, 1],
+      ["Backspace", 1, 2, 1, 1],
+      ["Percent", 2, 2, 1, 1],
+      ["Div", 3, 2, 1, 1],
+      ["7", 0, 3, 1, 1],
+      ["8", 1, 3, 1, 1],
+      ["9", 2, 3, 1, 1],
+      ["Mul", 3, 3, 1, 1],
+      ["4", 0, 4, 1, 1],
+      ["5", 1, 4, 1, 1],
+      ["6", 2, 4, 1, 1],
+      ["Sub", 3, 4, 1, 1],
+      ["1", 0, 5, 1, 1],
+      ["2", 1, 5, 1, 1],
+      ["3", 2, 5, 1, 1],
+      ["Add", 3, 5, 1, 1],
+      ["0", 0, 6, 1, 1],
+      ["00", 1, 6, 1, 1],
+      ["Dot", 2, 6, 1, 1],
+      ["Equals", 3, 6, 1, 1]
+    ]
+  }
+}

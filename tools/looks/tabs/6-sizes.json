@@ -1,0 +1,44 @@
+{
+  "about": "Sizes tab: Midnight colours, teal accent, cut corners, Bahnschrift",
+  "tabs": [
+    "Sizes",
+    "Basic",
+    "Converter",
+    "Medical"
+  ],
+  "settings": {
+    "theme": "Dark",
+    "accent": {
+      "Color": "#20c997"
+    },
+    "colors_dark": {
+      "WindowBg": "#0d1117",
+      "Toolbar": "#161b22",
+      "Tab": "#21262d",
+      "Display": "#0b1220",
+      "Digit": "#1c2330",
+      "Function": "#141a24",
+      "Field": "#0d1117",
+      "Panel": "#161b22",
+      "Lines": "#30363d"
+    },
+    "corners": {
+      "shape": "Cut",
+      "radius": 8,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "ui_roundness": 6,
+    "fonts": {
+      "ui": {
+        "family": "Bahnschrift",
+        "path": "C:\\Windows\\Fonts\\bahnschrift.ttf",
+        "index": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "about": "Settings, Themes page: the ready-made themes",
+  "page": "Themes",
+  "tabs": [
+    "Basic",
+    "Scientific",
+    "Quick",
+    "Converter",
+    "Currency",
+    "History"
+  ],
+  "settings": {
+    "theme": "Dark",
+    "accent": "Default",
+    "corners": {
+      "shape": "Round",
+      "radius": 12,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  }
+}

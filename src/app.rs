@@ -207,10 +207,14 @@ impl App {
         let loaded: Option<Settings> = storage::load(storage::SETTINGS_FILE);
         let first_run = loaded.is_none();
         let mut s = loaded.unwrap_or_default();
+        #[allow(unused_mut)]
+        let mut store = Store::load();
+        #[allow(unused_mut)]
+        let mut rates = Rates::load();
+        #[cfg(debug_assertions)]
+        crate::shot::apply_look(&mut s, &mut store, &mut rates);
         s.sanitize();
         let saved_s = s.clone();
-        let store = Store::load();
-        let rates = Rates::load();
         let mut calc = Calc::default();
         calc.angle = s.angle;
         let sys = theme::sys();

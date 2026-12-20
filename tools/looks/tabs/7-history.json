@@ -1,0 +1,136 @@
+{
+  "about": "History tab with bookmarks and saved numbers: Sunset colours, pink accent, Trebuchet MS",
+  "tabs": [
+    "History",
+    "Basic",
+    "Quick",
+    "Currency"
+  ],
+  "settings": {
+    "theme": "Dark",
+    "accent": {
+      "Color": "#ff6ec7"
+    },
+    "colors_dark": {
+      "WindowBg": "#1d1418",
+      "Toolbar": "#261a1f",
+      "Display": "#2a1c22",
+      "Digit": "#33232a",
+      "Function": "#261a1f",
+      "Panel": "#261a1f",
+      "Field": "#261a1f",
+      "Lines": "#3e2c33"
+    },
+    "corners": {
+      "shape": "Squircle",
+      "radius": 12,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "ui_roundness": 10,
+    "fonts": {
+      "ui": {
+        "family": "Trebuchet MS",
+        "path": "C:\\Windows\\Fonts\\trebuc.ttf",
+        "index": 0
+      }
+    }
+  },
+  "store": {
+    "history": [
+      {
+        "id": 1,
+        "expr": "1250*12",
+        "value": 15000,
+        "time": -93600,
+        "comment": "Rent for the year",
+        "color": "#5b9dff"
+      },
+      {
+        "id": 2,
+        "expr": "64.9+18%",
+        "value": 76.582,
+        "time": -90000,
+        "comment": "Price with VAT",
+        "color": "#ffd43b",
+        "pinned": true
+      },
+      {
+        "id": 3,
+        "expr": "2400/3",
+        "value": 800,
+        "time": -18000,
+        "comment": "Split three ways",
+        "color": "#4cd37b"
+      },
+      {
+        "id": 4,
+        "expr": "(3+4)*5",
+        "value": 35,
+        "time": -14400
+      },
+      {
+        "id": 5,
+        "expr": "250-15%",
+        "value": 212.5,
+        "time": -7200,
+        "comment": "Sale price"
+      },
+      {
+        "id": 6,
+        "expr": "sqrt(2)",
+        "value": 1.4142135623730951,
+        "time": -3600
+      },
+      {
+        "id": 7,
+        "expr": "99/3",
+        "value": 33,
+        "time": -600,
+        "color": "#ff6ec7"
+      }
+    ],
+    "saved": [
+      {
+        "id": 20,
+        "value": 2350,
+        "name": "Monthly budget",
+        "comment": "Rent, food and transport",
+        "color": "#ff6ec7",
+        "icon": "wallet",
+        "time": -172800
+      },
+      {
+        "id": 21,
+        "value": 6.8,
+        "name": "Fuel per 100 km",
+        "comment": "Last trip",
+        "color": "#ff9a3c",
+        "icon": "gas-pump",
+        "time": -108000
+      },
+      {
+        "id": 22,
+        "value": 15,
+        "name": "Tip",
+        "comment": "Percent",
+        "color": "#4cd37b",
+        "icon": "percent",
+        "time": -72000
+      },
+      {
+        "id": 23,
+        "value": 3.14159265,
+        "name": "Pi",
+        "comment": "",
+        "color": "#b07cff",
+        "icon": "star",
+        "time": -36000
+      }
+    ]
+  }
+}

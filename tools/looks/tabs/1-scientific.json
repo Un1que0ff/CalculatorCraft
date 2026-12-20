@@ -1,0 +1,43 @@
+{
+  "about": "Scientific tab: Graphite (darker, silver accent), Segoe UI Semibold",
+  "input": "2^10+sqrt(81)",
+  "tabs": [
+    "Scientific",
+    "Basic",
+    "Quick",
+    "Converter"
+  ],
+  "settings": {
+    "theme": "Darker",
+    "accent": {
+      "Color": "#c8ccd2"
+    },
+    "corners": {
+      "shape": "Round",
+      "radius": 10,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "display_corners": {
+      "shape": "Round",
+      "radius": 12,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fonts": {
+      "display": {
+        "family": "Segoe UI Semibold",
+        "path": "C:\\Windows\\Fonts\\seguisb.ttf",
+        "index": 0
+      }
+    }
+  }
+}

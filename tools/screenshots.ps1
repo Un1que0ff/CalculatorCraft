@@ -1,8 +1,11 @@
-# Makes docs/screenshots: the calculator in several accent colours, plus one picture
-# of all of them (accents.png) for the README.
+# Makes docs/screenshots from the looks in tools/looks: every look file is one picture,
+# and every folder (calculator, tabs) one combined picture (calculator.png, tabs.png)
+# for the README.
 #
-# Uses a debug build (only debug builds can take pictures, see src/shot.rs) and a
-# portable copy in %TEMP%, so your own settings and history are not touched.
+# A look file sets the theme, colours, corners, fonts, the button layout, the open tab,
+# example history and so on (see apply_look in src/shot.rs). Each look starts from a
+# fresh profile in a portable copy in %TEMP%, so your own settings and history are not
+# touched. Only debug builds can take pictures (src/shot.rs).
 #
 #   powershell -ExecutionPolicy Bypass -File tools\screenshots.ps1
 
@@ -12,21 +15,10 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
+$looks = Join-Path $PSScriptRoot 'looks'
 $work = Join-Path $env:TEMP 'calculatorcraft-shots'
 $target = Join-Path $work 'target'
 $app = Join-Path $work 'app'
-
-# The accent names and colours are the first ones in theme::ACCENTS.
-$shots = @(
-    @{ Name = 'cyan';   Accent = '"Default"';             Input = '100+10%' },
-    @{ Name = 'violet'; Accent = '{"Color": "#b07cff"}'; Input = '1250*12' },
-    @{ Name = 'green';  Accent = '{"Color": "#4cd37b"}'; Input = '(3+4)*5' },
-    @{ Name = 'yellow'; Accent = '{"Color": "#ffd43b"}'; Input = '250-15%' },
-    @{ Name = 'red';    Accent = '{"Color": "#ff8a8a"}'; Input = '99/3' },
-    @{ Name = 'blue';   Accent = '{"Color": "#5b9dff"}'; Input = '12.5*8' },
-    @{ Name = 'orange'; Accent = '{"Color": "#ff9a3c"}'; Input = '64+36' },
-    @{ Name = 'pink';   Accent = '{"Color": "#ff6ec7"}'; Input = '7*6' }
-)
 
 cargo build --manifest-path (Join-Path $root 'Cargo.toml') --target-dir $target
 if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
@@ -36,52 +28,66 @@ New-Item -ItemType Directory -Force $app, $Out | Out-Null
 Copy-Item (Join-Path $target 'debug\CalculatorCraft.exe') $app
 New-Item -ItemType File (Join-Path $app 'portable') | Out-Null
 $exe = Join-Path $app 'CalculatorCraft.exe'
-$settings = Join-Path $app 'data\settings.json'
+Get-ChildItem $Out -Filter *.png | Remove-Item
 
-function Invoke-Shot([string]$File, [string]$Expression) {
+function Invoke-Shot([string]$Look, [string]$File) {
+    # A fresh profile for every look.
+    $data = Join-Path $app 'data'
+    if (Test-Path $data) { Remove-Item -Recurse -Force $data }
     $env:CALCULATORCRAFT_SCREENSHOT = $File
-    $env:CALCULATORCRAFT_SCREENSHOT_INPUT = $Expression
+    $env:CALCULATORCRAFT_SCREENSHOT_LOOK = $Look
     $p = Start-Process $exe -WorkingDirectory $app -PassThru
-    if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "CalculatorCraft did not close: $File" }
-    if (-not (Test-Path $File)) { throw "No picture: $File" }
+    if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "CalculatorCraft did not close: $Look" }
+    if (-not (Test-Path $File)) { throw "No picture: $Look" }
 }
 
-# Re-save through GDI+: the app writes uncompressed PNGs.
-function Save-Compressed([string]$From, [string]$To) {
-    $bytes = [IO.File]::ReadAllBytes($From)
-    $img = [Drawing.Image]::FromStream((New-Object IO.MemoryStream (, $bytes)))
-    $img.Save($To, [Drawing.Imaging.ImageFormat]::Png)
-    $img.Dispose()
+function Read-Image([string]$Path) {
+    [Drawing.Image]::FromStream((New-Object IO.MemoryStream (, [IO.File]::ReadAllBytes($Path))))
 }
 
-# The first run writes the default profile; later runs only change its accent.
-$first = Join-Path $work 'first.png'
-Invoke-Shot $first ''
-$files = @()
-foreach ($s in $shots) {
-    $text = [IO.File]::ReadAllText($settings)
-    $text = ([regex]'"accent": ("[^"]*"|\{[^}]*\})').Replace($text, '"accent": ' + $s.Accent, 1)
-    [IO.File]::WriteAllText($settings, $text)
-    $raw = Join-Path $work "$($s.Name).png"
-    Invoke-Shot $raw $s.Input
-    $file = Join-Path $Out "$($s.Name).png"
-    Save-Compressed $raw $file
-    $files += $file
-    Write-Host "$($s.Name).png"
+# Rows of up to 4 pictures, all scaled to the same height, each row centred.
+function Save-Sheet([string[]]$Files, [string]$To) {
+    $imgs = @($Files | ForEach-Object { Read-Image $_ })
+    $h = ($imgs | Measure-Object -Property Height -Minimum).Minimum
+    $gap = 24; $cols = 4
+    $widths = @($imgs | ForEach-Object { [int][math]::Round($_.Width * $h / $_.Height) })
+    $rows = @()
+    for ($i = 0; $i -lt $imgs.Count; $i += $cols) { $rows += , @($i..([math]::Min($i + $cols, $imgs.Count) - 1)) }
+    $rowWidths = @($rows | ForEach-Object { $r = $_; (($r | ForEach-Object { $widths[$_] }) | Measure-Object -Sum).Sum + $gap * ($r.Count - 1) })
+    $W = ($rowWidths | Measure-Object -Maximum).Maximum
+    $sheet = New-Object Drawing.Bitmap ([int]$W), ([int](($h + $gap) * $rows.Count - $gap)), ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $g = [Drawing.Graphics]::FromImage($sheet)
+    $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    for ($r = 0; $r -lt $rows.Count; $r++) {
+        $x = [int](($W - $rowWidths[$r]) / 2)
+        foreach ($i in $rows[$r]) {
+            $g.DrawImage($imgs[$i], $x, $r * ($h + $gap), $widths[$i], $h)
+            $x += $widths[$i] + $gap
+        }
+    }
+    $g.Dispose()
+    $imgs | ForEach-Object { $_.Dispose() }
+    $sheet.Save($To, [Drawing.Imaging.ImageFormat]::Png)
+    $sheet.Dispose()
 }
 
-# All of them in one picture, 4 per row, on a transparent background.
-$imgs = $files | ForEach-Object { [Drawing.Image]::FromStream((New-Object IO.MemoryStream (, [IO.File]::ReadAllBytes($_)))) }
-$w = $imgs[0].Width; $h = $imgs[0].Height; $gap = 24; $cols = 4
-$rows = [math]::Ceiling($imgs.Count / $cols)
-$sheet = New-Object Drawing.Bitmap (($w + $gap) * $cols - $gap), (($h + $gap) * $rows - $gap), ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
-$g = [Drawing.Graphics]::FromImage($sheet)
-for ($i = 0; $i -lt $imgs.Count; $i++) {
-    $g.DrawImage($imgs[$i], ($i % $cols) * ($w + $gap), [math]::Floor($i / $cols) * ($h + $gap), $w, $h)
-    $imgs[$i].Dispose()
+foreach ($group in Get-ChildItem $looks -Directory | Sort-Object Name) {
+    $files = @()
+    foreach ($look in Get-ChildItem $group.FullName -Filter *.json | Sort-Object Name) {
+        $name = $look.BaseName -replace '^\d+-', ''
+        $raw = Join-Path $work "$name.png"
+        Invoke-Shot $look.FullName $raw
+        # Re-save through GDI+: the app writes uncompressed PNGs.
+        $img = Read-Image $raw
+        $file = Join-Path $Out "$name.png"
+        $img.Save($file, [Drawing.Imaging.ImageFormat]::Png)
+        $img.Dispose()
+        $files += $file
+        Write-Host "$($group.Name)/$name.png"
+    }
+    Save-Sheet $files (Join-Path $Out "$($group.Name).png")
+    Write-Host "$($group.Name).png"
 }
-$g.Dispose()
-$sheet.Save((Join-Path $Out 'accents.png'), [Drawing.Imaging.ImageFormat]::Png)
-$sheet.Dispose()
-Remove-Item Env:CALCULATORCRAFT_SCREENSHOT, Env:CALCULATORCRAFT_SCREENSHOT_INPUT -ErrorAction SilentlyContinue
-Write-Host "accents.png -> $(Resolve-Path $Out)"
+Remove-Item Env:CALCULATORCRAFT_SCREENSHOT, Env:CALCULATORCRAFT_SCREENSHOT_LOOK -ErrorAction SilentlyContinue
+Write-Host "-> $(Resolve-Path $Out)"

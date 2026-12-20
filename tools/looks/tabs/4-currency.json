@@ -1,0 +1,34 @@
+{
+  "about": "Currency and crypto tab with today's rates: BrowserCraft Outline (yellow, outline tabs, glow)",
+  "rates": "update",
+  "tabs": [
+    "Currency",
+    "Basic",
+    "Converter",
+    "History"
+  ],
+  "settings": {
+    "theme": "Dark",
+    "accent": {
+      "Color": "#ffd43b"
+    },
+    "colors_dark": {
+      "Toolbar": "#161616"
+    },
+    "corners": {
+      "shape": "Round",
+      "radius": 10,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "tab_style": "Outline",
+    "tab_names": true,
+    "glow": true,
+    "currency_from": "USD",
+    "currency_to": "EUR"
+  }
+}

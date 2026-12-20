@@ -1,0 +1,33 @@
+{
+  "about": "Medical tab: light theme, red accent, Segoe UI",
+  "tabs": [
+    "Medical",
+    "Basic",
+    "Quick",
+    "History"
+  ],
+  "settings": {
+    "theme": "Light",
+    "accent": {
+      "Color": "#e03131"
+    },
+    "corners": {
+      "shape": "Round",
+      "radius": 12,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "ui_roundness": 8,
+    "fonts": {
+      "ui": {
+        "family": "Segoe UI",
+        "path": "C:\\Windows\\Fonts\\segoeui.ttf",
+        "index": 0
+      }
+    }
+  }
+}

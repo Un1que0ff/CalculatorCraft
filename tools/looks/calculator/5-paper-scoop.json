@@ -1,0 +1,87 @@
+{
+  "about": "Scoop corners on warm paper colours, a full-width = key, Cambria",
+  "input": "250-15%",
+  "tabs": [
+    "Basic",
+    "Quick",
+    "History"
+  ],
+  "settings": {
+    "theme": "Light",
+    "accent": {
+      "Color": "#2f6fed"
+    },
+    "colors_light": {
+      "WindowBg": "#f3efe6",
+      "Toolbar": "#e9e3d6",
+      "Tab": "#e0d9c9",
+      "Display": "#fffdf8",
+      "Digit": "#fffdf8",
+      "Function": "#ede7da",
+      "Panel": "#fffdf8",
+      "Field": "#fffdf8",
+      "Lines": "#d8cfbd",
+      "Text": "#3b3a36",
+      "DigitText": "#3b3a36"
+    },
+    "corners": {
+      "shape": "Scoop",
+      "radius": 12,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "display_corners": {
+      "shape": "Scoop",
+      "radius": 16,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fonts": {
+      "display": {
+        "family": "Cambria",
+        "path": "C:\\Windows\\Fonts\\cambria.ttc",
+        "index": 0
+      }
+    }
+  },
+  "layout": {
+    "cols": 4,
+    "rows": 7.75,
+    "keys": [
+      ["Display", 0, 0, 4, 1.5],
+      ["PrecisionCycle", 0, 1.5, 1, 0.5, {"corners": {"shape": "Scoop", "radius": 6, "corners": [true, true, true, true]}}],
+      ["SaveNumber", 1, 1.5, 1, 0.5, {"corners": {"shape": "Scoop", "radius": 6, "corners": [true, true, true, true]}}],
+      ["Copy", 2, 1.5, 1, 0.5, {"corners": {"shape": "Scoop", "radius": 6, "corners": [true, true, true, true]}}],
+      ["Backspace", 3, 1.5, 1, 0.5, {"corners": {"shape": "Scoop", "radius": 6, "corners": [true, true, true, true]}}],
+      ["Clear", 0, 2, 1, 1],
+      ["Open", 1, 2, 1, 1],
+      ["Close", 2, 2, 1, 1],
+      ["Div", 3, 2, 1, 1],
+      ["7", 0, 3, 1, 1],
+      ["8", 1, 3, 1, 1],
+      ["9", 2, 3, 1, 1],
+      ["Mul", 3, 3, 1, 1],
+      ["4", 0, 4, 1, 1],
+      ["5", 1, 4, 1, 1],
+      ["6", 2, 4, 1, 1],
+      ["Sub", 3, 4, 1, 1],
+      ["1", 0, 5, 1, 1],
+      ["2", 1, 5, 1, 1],
+      ["3", 2, 5, 1, 1],
+      ["Add", 3, 5, 1, 1],
+      ["Percent", 0, 6, 1, 1],
+      ["0", 1, 6, 1, 1],
+      ["Dot", 2, 6, 1, 1],
+      ["Negate", 3, 6, 1, 1],
+      ["Equals", 0, 7, 4, 0.75]
+    ]
+  }
+}

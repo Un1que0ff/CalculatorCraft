@@ -1,0 +1,38 @@
+{
+  "about": "Quick answers tab: green accent, squircle corners, Calibri",
+  "tabs": [
+    "Quick",
+    "Basic",
+    "Scientific",
+    "Converter"
+  ],
+  "settings": {
+    "theme": "Dark",
+    "accent": {
+      "Color": "#4cd37b"
+    },
+    "corners": {
+      "shape": "Squircle",
+      "radius": 12,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "ui_roundness": 10,
+    "fonts": {
+      "ui": {
+        "family": "Calibri",
+        "path": "C:\\Windows\\Fonts\\calibri.ttf",
+        "index": 0
+      },
+      "display": {
+        "family": "Calibri",
+        "path": "C:\\Windows\\Fonts\\calibri.ttf",
+        "index": 0
+      }
+    }
+  }
+}

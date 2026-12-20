@@ -1,0 +1,89 @@
+{
+  "about": "Cut corners, Neon colours, five columns with roots, powers, pi and memory, Bahnschrift",
+  "input": "2^8+sqrt(16)",
+  "tabs": [
+    "Basic",
+    "Scientific",
+    "Converter"
+  ],
+  "settings": {
+    "theme": "Oled",
+    "accent": {
+      "Color": "#ff2a6d"
+    },
+    "colors_dark": {
+      "Operator": "#1a0a12",
+      "OperatorText": "#ff2a6d",
+      "Function": "#061018",
+      "FunctionText": "#05d9e8",
+      "Digit": "#0d0d14",
+      "DisplayText": "#05d9e8",
+      "Lines": "#2a1a24"
+    },
+    "corners": {
+      "shape": "Cut",
+      "radius": 10,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "display_corners": {
+      "shape": "Cut",
+      "radius": 14,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "icon_style": "Bold",
+    "fonts": {
+      "display": {
+        "family": "Bahnschrift",
+        "path": "C:\\Windows\\Fonts\\bahnschrift.ttf",
+        "index": 0
+      }
+    }
+  },
+  "layout": {
+    "cols": 5,
+    "rows": 7,
+    "keys": [
+      ["Display", 0, 0, 5, 1.5],
+      ["AngleCycle", 0, 1.5, 1, 0.5],
+      ["MemClear", 1, 1.5, 1, 0.5],
+      ["MemRecall", 2, 1.5, 1, 0.5],
+      ["MemAdd", 3, 1.5, 1, 0.5],
+      ["MemSub", 4, 1.5, 1, 0.5],
+      ["Sqrt", 0, 2, 1, 1],
+      ["Clear", 1, 2, 1, 1],
+      ["Open", 2, 2, 1, 1],
+      ["Close", 3, 2, 1, 1],
+      ["Div", 4, 2, 1, 1],
+      ["Square", 0, 3, 1, 1],
+      ["7", 1, 3, 1, 1],
+      ["8", 2, 3, 1, 1],
+      ["9", 3, 3, 1, 1],
+      ["Mul", 4, 3, 1, 1],
+      ["Pow", 0, 4, 1, 1],
+      ["4", 1, 4, 1, 1],
+      ["5", 2, 4, 1, 1],
+      ["6", 3, 4, 1, 1],
+      ["Sub", 4, 4, 1, 1],
+      [{"Const": "pi"}, 0, 5, 1, 1],
+      ["1", 1, 5, 1, 1],
+      ["2", 2, 5, 1, 1],
+      ["3", 3, 5, 1, 1],
+      ["Add", 4, 5, 1, 1],
+      ["Percent", 0, 6, 1, 1],
+      ["Negate", 1, 6, 1, 1],
+      ["0", 2, 6, 1, 1],
+      ["Dot", 3, 6, 1, 1],
+      ["Equals", 4, 6, 1, 1]
+    ]
+  }
+}

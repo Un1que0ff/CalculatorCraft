@@ -38,6 +38,8 @@ pub fn app_icon(light_taskbar: bool) -> egui::IconData {
 
 fn main() -> eframe::Result {
     let mut s: settings::Settings = storage::load(storage::SETTINGS_FILE).unwrap_or_default();
+    #[cfg(debug_assertions)]
+    shot::apply_look_settings(&mut s);
     s.sanitize();
     let size = s.tab(s.active_tab).and_then(|t| t.window).unwrap_or(settings::TabKind::Basic.default_window());
     let mut viewport = egui::ViewportBuilder::default()

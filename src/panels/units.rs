@@ -336,7 +336,8 @@ pub fn ui(ui: &mut Ui, st: &mut UnitsState, cx: &PanelCx) -> Vec<Out> {
     st.to = st.to.min(cat.units.len() - 1);
     ui.add_space(8.0);
     let items: Vec<(String, String)> = cat.units.iter().enumerate().map(|(i, u)| (i.to_string(), format!("{} ({})", u.name, u.sym))).collect();
-    ui.horizontal(|ui| {
+    // Wraps: in a narrow window the second unit goes to the next line instead of off the edge.
+    ui.horizontal_wrapped(|ui| {
         num_input(ui, "units-value", &mut st.value, cx.decimal, 120.0);
         let mut sel = st.from.to_string();
         if widgets::search_combo(ui, "units-from", items[st.from].1.clone(), 190.0, &items, &mut sel) {

@@ -4,9 +4,9 @@ An open-source calculator for Windows, written in Rust (egui). It has a simple m
 
 **English** · [Русский](README.ru.md)
 
-![CalculatorCraft in eight accent colours](docs/screenshots/accents.png)
+![Eight CalculatorCraft looks](docs/screenshots/calculator.png)
 
-*The dark theme in eight of the twelve accent colours: cyan (the default), violet, green, yellow, red, blue, orange and pink. You can also pick your own colour or use the Windows accent. Each picture is in [docs/screenshots](docs/screenshots).*
+*Eight looks, all made in Settings. Each has its own corner design, button layout, theme, accent and number font: leaf corners, circles, a squircle number pad, cut corners with extra keys, scoop corners on paper, a square retro LCD, capsule operators and a small-round pro layout.*
 
 ## Download
 
@@ -15,6 +15,10 @@ Get **CalculatorCraftSetup.exe** from [Releases](https://github.com/Un1que0ff/Ca
 There is also a portable zip. Put an empty file named `portable.txt` next to `CalculatorCraft.exe` and your profile stays in a `data` folder beside it.
 
 ## What it does
+
+![The other tabs](docs/screenshots/tabs.png)
+
+*Scientific, Quick answers, Units, Currency and crypto, Medical, Sizes, History with saved numbers, and Settings → Themes. Every picture is in [docs/screenshots](docs/screenshots).*
 
 **Calculating**
 - The main screen has `( ) . % + − × ÷ =` and the digits. The percent sign works the way people expect: `100+10%` = 110, `200−15%` = 170, `50×10%` = 5.
@@ -92,7 +96,7 @@ The setup embeds `target\release\CalculatorCraft.exe`, so build the app first.
 
 The app draws its window with OpenGL so that the rounded corners can be see-through. If OpenGL can't start, it opens again with DirectX by itself (you can force that with the environment variable `CALCULATORCRAFT_DIRECTX=1`).
 
-The screenshots are made by `tools\screenshots.ps1`: it runs a debug build from a separate portable folder (your own profile is not touched) once per accent colour and saves the pictures to `docs\screenshots`.
+The screenshots are made by `tools\screenshots.ps1` from the looks in `tools\looks`. Each look file sets the theme, colours, corners, fonts, button layout, open tab and example history. The script runs a debug build once per look, each time from a fresh portable profile (your own profile is not touched), and saves the pictures to `docs\screenshots`.
 
 ## Releases
 

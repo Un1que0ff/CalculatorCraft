@@ -1,0 +1,79 @@
+{
+  "about": "Big round keys with capsule operators, Sunset colours, a wide AC key, Trebuchet MS",
+  "input": "99/3",
+  "tabs": [
+    "Basic",
+    "Scientific",
+    "Medical",
+    "History"
+  ],
+  "settings": {
+    "theme": "Dark",
+    "accent": {
+      "Color": "#ff9a3c"
+    },
+    "colors_dark": {
+      "WindowBg": "#1d1418",
+      "Toolbar": "#261a1f",
+      "Display": "#2a1c22",
+      "Digit": "#33232a",
+      "Function": "#261a1f",
+      "Panel": "#261a1f",
+      "Field": "#261a1f",
+      "Lines": "#3e2c33"
+    },
+    "corners": {
+      "shape": "Round",
+      "radius": 28,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "display_corners": {
+      "shape": "Round",
+      "radius": 30,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "fonts": {
+      "display": {
+        "family": "Trebuchet MS",
+        "path": "C:\\Windows\\Fonts\\trebuc.ttf",
+        "index": 0
+      }
+    }
+  },
+  "layout": {
+    "cols": 4,
+    "rows": 6.75,
+    "keys": [
+      ["Display", 0, 0, 4, 1.75],
+      ["Clear", 0, 1.75, 2, 1],
+      ["Backspace", 2, 1.75, 1, 1],
+      ["Div", 3, 1.75, 1, 1, {"corners": {"shape": "Pill", "radius": 99, "corners": [true, true, true, true]}}],
+      ["7", 0, 2.75, 1, 1],
+      ["8", 1, 2.75, 1, 1],
+      ["9", 2, 2.75, 1, 1],
+      ["Mul", 3, 2.75, 1, 1, {"corners": {"shape": "Pill", "radius": 99, "corners": [true, true, true, true]}}],
+      ["4", 0, 3.75, 1, 1],
+      ["5", 1, 3.75, 1, 1],
+      ["6", 2, 3.75, 1, 1],
+      ["Sub", 3, 3.75, 1, 1, {"corners": {"shape": "Pill", "radius": 99, "corners": [true, true, true, true]}}],
+      ["1", 0, 4.75, 1, 1],
+      ["2", 1, 4.75, 1, 1],
+      ["3", 2, 4.75, 1, 1],
+      ["Add", 3, 4.75, 1, 1, {"corners": {"shape": "Pill", "radius": 99, "corners": [true, true, true, true]}}],
+      ["Percent", 0, 5.75, 1, 1],
+      ["0", 1, 5.75, 1, 1],
+      ["Dot", 2, 5.75, 1, 1],
+      ["Equals", 3, 5.75, 1, 1, {"corners": {"shape": "Pill", "radius": 99, "corners": [true, true, true, true]}}]
+    ]
+  }
+}

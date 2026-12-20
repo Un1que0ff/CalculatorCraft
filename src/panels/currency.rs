@@ -107,7 +107,8 @@ pub fn ui(ui: &mut Ui, st: &mut CurrencyState, rates: &mut Rates, from: &mut Str
     }
     ui.add_space(6.0);
 
-    ui.horizontal(|ui| {
+    // Wraps: in a narrow window the second unit goes to the next line instead of off the edge.
+    ui.horizontal_wrapped(|ui| {
         num_input(ui, "fx-amount", &mut st.amount, cx.decimal, 120.0);
         widgets::search_combo(ui, "fx-from", label(from), 170.0, &items, from);
         if ui.button(widgets::icon("arrows-left-right", cx.icons, 16.0)).on_hover_text("Swap").clicked() {
@@ -214,8 +215,10 @@ pub fn ui(ui: &mut Ui, st: &mut CurrencyState, rates: &mut Rates, from: &mut Str
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new("Fiat rates:").small().color(p.dim));
             ui.hyperlink_to(RichText::new("Rates By Exchange Rate API").small(), "https://www.exchangerate-api.com");
-            ui.label(RichText::new("· Crypto: CoinGecko · Rates are for information, not for trading.").small().color(p.dim));
+            ui.label(RichText::new("· Crypto: CoinGecko").small().color(p.dim));
         });
+        // On its own line, so it wraps in a narrow window instead of running off the edge.
+        ui.label(RichText::new("Rates are for information, not for trading.").small().color(p.dim));
     });
     out
 }

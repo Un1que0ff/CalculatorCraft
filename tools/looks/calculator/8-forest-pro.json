@@ -1,0 +1,93 @@
+{
+  "about": "Small round corners, Forest colours, extra x², √, 1/x and xʸ keys, underline tabs, Cascadia Code",
+  "input": "sqrt(144)+2^5",
+  "tabs": [
+    "Basic",
+    "Scientific",
+    "Quick",
+    "Converter",
+    "Currency",
+    "History"
+  ],
+  "settings": {
+    "theme": "Dark",
+    "accent": {
+      "Color": "#8fd18f"
+    },
+    "colors_dark": {
+      "WindowBg": "#141a15",
+      "Toolbar": "#1b231c",
+      "Tab": "#243026",
+      "Display": "#1b231c",
+      "Digit": "#243026",
+      "Function": "#1b231c",
+      "Panel": "#1b231c",
+      "Field": "#1b231c",
+      "Lines": "#2f3d31"
+    },
+    "corners": {
+      "shape": "Round",
+      "radius": 8,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "display_corners": {
+      "shape": "Round",
+      "radius": 10,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "tab_style": "Underline",
+    "icon_style": "Bold",
+    "fonts": {
+      "display": {
+        "family": "Cascadia Code",
+        "path": "C:\\Windows\\Fonts\\CascadiaCode.ttf",
+        "index": 0
+      }
+    }
+  },
+  "layout": {
+    "cols": 4,
+    "rows": 8,
+    "keys": [
+      ["Display", 0, 0, 4, 1.5],
+      ["PrecisionCycle", 0, 1.5, 1, 0.5],
+      ["SaveNumber", 1, 1.5, 1, 0.5],
+      ["Copy", 2, 1.5, 1, 0.5],
+      ["Undo", 3, 1.5, 1, 0.5],
+      ["Square", 0, 2, 1, 1],
+      ["Sqrt", 1, 2, 1, 1],
+      ["Reciprocal", 2, 2, 1, 1],
+      ["Pow", 3, 2, 1, 1],
+      ["Clear", 0, 3, 1, 1],
+      ["Open", 1, 3, 1, 1],
+      ["Close", 2, 3, 1, 1],
+      ["Div", 3, 3, 1, 1],
+      ["7", 0, 4, 1, 1],
+      ["8", 1, 4, 1, 1],
+      ["9", 2, 4, 1, 1],
+      ["Mul", 3, 4, 1, 1],
+      ["4", 0, 5, 1, 1],
+      ["5", 1, 5, 1, 1],
+      ["6", 2, 5, 1, 1],
+      ["Sub", 3, 5, 1, 1],
+      ["1", 0, 6, 1, 1],
+      ["2", 1, 6, 1, 1],
+      ["3", 2, 6, 1, 1],
+      ["Add", 3, 6, 1, 1],
+      ["Negate", 0, 7, 1, 1],
+      ["0", 1, 7, 1, 1],
+      ["Dot", 2, 7, 1, 1],
+      ["Equals", 3, 7, 1, 1]
+    ]
+  }
+}

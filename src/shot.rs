@@ -5,11 +5,144 @@
 //! `CALCULATORCRAFT_SCREENSHOT_INPUT=<expression>` is typed and calculated first.
 //! `CALCULATORCRAFT_SCREENSHOT_PAGE=<settings section>` (e.g. `Text`) shows that page of
 //! Settings instead of the calculator.
-//! `tools/screenshots.ps1` uses both to make docs/screenshots.
+//! `CALCULATORCRAFT_SCREENSHOT_LOOK=<file.json>` sets up a look first (see [`apply_look`]).
+//! `tools/screenshots.ps1` uses them to make docs/screenshots from tools/looks.
 
+use crate::history::Store;
+use crate::layout::{ElemStyle, Element, ElementKind};
+use crate::rates::Rates;
+use crate::settings::Settings;
 use eframe::egui::{self, ColorImage, ViewportCommand};
+use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+
+fn look_file() -> Option<Value> {
+    let path = std::env::var_os("CALCULATORCRAFT_SCREENSHOT_LOOK")?;
+    let text = std::fs::read_to_string(&path).map_err(|e| eprintln!("{}: {e}", PathBuf::from(&path).display())).ok()?;
+    serde_json::from_str(&text).map_err(|e| eprintln!("{}: {e}", PathBuf::from(&path).display())).ok()
+}
+
+/// Objects merge key by key; anything else replaces.
+fn merge(base: &mut Value, patch: &Value) {
+    match (base, patch) {
+        (Value::Object(b), Value::Object(p)) => {
+            for (k, v) in p {
+                merge(b.entry(k.clone()).or_insert(Value::Null), v);
+            }
+        }
+        (b, p) => *b = p.clone(),
+    }
+}
+
+/// One layout key: `[name, x, y, w, h]` or `[name, x, y, w, h, style]`. The name is
+/// "Display", a digit ("7"), an action ("Clear", "Equals"…) or an action object
+/// (`{"Func": "sin"}`).
+fn element(id: u64, key: &Value) -> Result<Element, String> {
+    let a = key.as_array().ok_or("a key must be [name, x, y, w, h]")?;
+    let num = |i: usize| a.get(i).and_then(Value::as_f64).map(|v| v as f32).ok_or(format!("{key}: number {i} missing"));
+    let kind = match &a[0] {
+        Value::String(n) if n == "Display" => json!("Display"),
+        Value::String(n) if n.len() == 1 && n.as_bytes()[0].is_ascii_digit() => json!({ "Button": { "Digit": n.parse::<u8>().unwrap() } }),
+        Value::String(n) if n == "00" => json!({ "Button": "DoubleZero" }),
+        other => json!({ "Button": other }),
+    };
+    let kind: ElementKind = serde_json::from_value(kind).map_err(|e| format!("{key}: {e}"))?;
+    let style: ElemStyle = match a.get(5) {
+        Some(v) => serde_json::from_value(v.clone()).map_err(|e| format!("{key}: {e}"))?,
+        None => ElemStyle::default(),
+    };
+    Ok(Element { id, kind, rect: [num(1)?, num(2)?, num(3)?, num(4)?], style })
+}
+
+/// Set up the look in `CALCULATORCRAFT_SCREENSHOT_LOOK` (a JSON file):
+/// - `settings`: merged over the profile (don't put `tabs` here);
+/// - `tabs`: the tabs to show, in order, the first one open (e.g. `["Basic", "Quick"]`);
+/// - `layout`: `{"cols", "rows", "keys": [...]}` for the open tab (see [`element`]);
+/// - `window`: the open tab's window size in points;
+/// - `store`: history and saved numbers (`time` ≤ 0 = seconds before now);
+/// - `rates: "update"`: download today's rates first.
+pub fn apply_look(s: &mut Settings, store: &mut Store, rates: &mut Rates) {
+    let Some(look) = look_file() else { return };
+    look_settings(&look, s);
+    look_data(&look, store, rates);
+}
+
+/// Only the settings part of the look (main uses it for the window's first size).
+pub fn apply_look_settings(s: &mut Settings) {
+    if let Some(look) = look_file() {
+        look_settings(&look, s);
+    }
+}
+
+fn look_settings(look: &Value, s: &mut Settings) {
+    if let Some(patch) = look.get("settings") {
+        let mut v = serde_json::to_value(&*s).unwrap_or(Value::Null);
+        merge(&mut v, patch);
+        match serde_json::from_value(v) {
+            Ok(new) => *s = new,
+            Err(e) => eprintln!("look settings: {e}"),
+        }
+    }
+    if let Some(names) = look.get("tabs").and_then(Value::as_array) {
+        let names: Vec<&str> = names.iter().filter_map(Value::as_str).collect();
+        let rank = |t: &crate::settings::TabConfig| names.iter().position(|n| *n == format!("{:?}", t.kind)).unwrap_or(usize::MAX);
+        s.tabs.sort_by_key(rank);
+        for t in &mut s.tabs {
+            t.visible = rank(t) != usize::MAX;
+        }
+        if let Some(first) = s.tabs.first().filter(|t| t.visible) {
+            s.active_tab = first.id;
+        }
+    }
+    let active = s.active_tab;
+    if let Some(tab) = s.tab_mut(active) {
+        if let Some(l) = look.get("layout") {
+            let keys = l.get("keys").and_then(Value::as_array).cloned().unwrap_or_default();
+            let elements: Result<Vec<Element>, String> = keys.iter().enumerate().map(|(i, k)| element(i as u64 + 1, k)).collect();
+            match elements {
+                Ok(elements) => {
+                    tab.layout.cols = l.get("cols").and_then(Value::as_f64).unwrap_or(4.0) as f32;
+                    tab.layout.rows = l.get("rows").and_then(Value::as_f64).unwrap_or(7.0) as f32;
+                    tab.layout.elements = elements;
+                }
+                Err(e) => eprintln!("look layout: {e}"),
+            }
+        }
+        if let Some(w) = look.get("window").and_then(|w| serde_json::from_value::<[f32; 2]>(w.clone()).ok()) {
+            tab.window = Some(w);
+        }
+    }
+}
+
+fn look_data(look: &Value, store: &mut Store, rates: &mut Rates) {
+    if let Some(v) = look.get("store") {
+        match serde_json::from_value::<Store>(v.clone()) {
+            Ok(mut new) => {
+                let now = chrono::Local::now().timestamp();
+                for h in &mut new.history {
+                    if h.time <= 0 {
+                        h.time += now;
+                    }
+                }
+                for n in &mut new.saved {
+                    if n.time <= 0 {
+                        n.time += now;
+                    }
+                }
+                new.next_id = new.history.iter().map(|h| h.id).chain(new.saved.iter().map(|n| n.id)).max().unwrap_or(0) + 1;
+                *store = new;
+            }
+            Err(e) => eprintln!("look store: {e}"),
+        }
+    }
+    if look.get("rates").and_then(Value::as_str) == Some("update") {
+        match crate::rates::fetch(rates) {
+            Ok((new, _)) => *rates = new,
+            Err(e) => eprintln!("rates: {e}"),
+        }
+    }
+}
 
 pub struct Shot {
     path: PathBuf,
@@ -23,8 +156,10 @@ pub struct Shot {
 impl Shot {
     pub fn from_env() -> Option<Self> {
         let path = std::env::var_os("CALCULATORCRAFT_SCREENSHOT")?;
-        let var = |name: &str| std::env::var(name).ok().filter(|s| !s.is_empty());
-        let (input, page) = (var("CALCULATORCRAFT_SCREENSHOT_INPUT"), var("CALCULATORCRAFT_SCREENSHOT_PAGE"));
+        let look = look_file();
+        let from_look = |key: &str| look.as_ref().and_then(|l| l.get(key)).and_then(Value::as_str).map(str::to_string);
+        let var = |name: &str, key: &str| std::env::var(name).ok().filter(|s| !s.is_empty()).or_else(|| from_look(key));
+        let (input, page) = (var("CALCULATORCRAFT_SCREENSHOT_INPUT", "input"), var("CALCULATORCRAFT_SCREENSHOT_PAGE", "page"));
         Some(Self { path: path.into(), input, page, start: None, asked: false, image: Arc::default() })
     }
 
