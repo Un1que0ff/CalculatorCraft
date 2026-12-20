@@ -84,6 +84,14 @@ fn centered_text(painter: &Painter, center: Pos2, text: &str, font: FontId, colo
     painter.galley(center - galley.size() / 2.0 - vec2(0.0, dy), galley, color);
 }
 
+/// An icon with its drawn shape centred on `center`. Not the line box: Phosphor lifts its
+/// icons by a tenth of their size so they sit right inside text, which puts a lone icon high.
+pub fn centered_icon(painter: &Painter, center: Pos2, glyph: char, font: FontId, color: Color32) {
+    let galley = painter.layout_no_wrap(glyph.to_string(), font, color);
+    let mid = ink_rect(&galley).map_or(galley.size() / 2.0, |r| r.center().to_vec2());
+    painter.galley(center - mid, galley, color);
+}
+
 pub struct ButtonLook {
     pub hovered: bool,
     pub pressed: bool,
@@ -141,15 +149,15 @@ pub fn paint_button(painter: &Painter, rect: Rect, e: &Element, action: &Action,
     match glyph {
         Some(g) if e.style.icon_only || text.is_empty() => {
             let size = (base * 1.1).min(r.height() * 0.6);
-            painter.text(r.center(), Align2::CENTER_CENTER, g, FontId::new(size, ifam), ink);
+            centered_icon(painter, r.center() + vec2(0.0, nudge * size), g, FontId::new(size, ifam), ink);
         }
         Some(g) => {
             // Icon above the text when there is room, else side by side.
             if r.height() > r.width() * 0.9 && r.height() > 50.0 {
                 let size = base * 0.8;
-                painter.text(r.center() - vec2(0.0, size * 0.45), Align2::CENTER_CENTER, g, FontId::new(size, ifam), ink);
+                centered_icon(painter, r.center() + vec2(0.0, (nudge - 0.4) * size), g, FontId::new(size, ifam), ink);
                 let ts = fit_size(painter, &text, fam.clone(), size * 0.6, max_w, 7.0);
-                centered_text(painter, r.center() + vec2(0.0, size * 0.55), &text, FontId::new(ts, fam), ink, nudge);
+                centered_text(painter, r.center() + vec2(0.0, size * 0.5), &text, FontId::new(ts, fam), ink, nudge);
             } else {
                 let label = format!("{g} {text}");
                 let size = fit_size(painter, &label, fam.clone(), base * 0.75, max_w, 7.0);
@@ -159,7 +167,9 @@ pub fn paint_button(painter: &Painter, rect: Rect, e: &Element, action: &Action,
                 let ig = painter.layout_no_wrap(g.to_string(), FontId::new(size * 1.1, ifam), ink);
                 let total = ig.size().x + galley.size().x;
                 let x0 = r.center().x - total / 2.0;
-                painter.galley(pos2(x0, r.center().y - ig.size().y / 2.0), ig.clone(), ink);
+                // The icon's drawn middle on the digits' middle.
+                let iy = ink_rect(&ig).map_or(ig.size().y / 2.0, |i| i.center().y);
+                painter.galley(pos2(x0, r.center().y + nudge * size - iy), ig.clone(), ink);
                 painter.galley(pos2(x0 + ig.size().x, r.center().y - galley.size().y / 2.0 - dy), galley, ink);
             }
         }
@@ -355,7 +365,7 @@ pub fn paint_panel_placeholder(painter: &Painter, rect: Rect, kind: &ElementKind
     };
     let size = (rect.height().min(rect.width()) * 0.25).clamp(12.0, 48.0);
     if let Some(g) = icon_char(icon) {
-        painter.text(rect.center() - vec2(0.0, size * 0.4), Align2::CENTER_CENTER, g, FontId::new(size, icon_family(s.icon_style)), p.accent);
+        centered_icon(painter, rect.center() - vec2(0.0, size * 0.4), g, FontId::new(size, icon_family(s.icon_style)), p.accent);
     }
     let name = kind.name();
     let ts = (size * 0.4).clamp(9.0, 16.0);

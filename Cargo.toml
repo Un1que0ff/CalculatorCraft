@@ -1,6 +1,6 @@
 [package]
 name = "calculatorcraft"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 description = "Open source calculator: scientific, medical, units, sizes, currency and crypto"
 license = "MIT"
