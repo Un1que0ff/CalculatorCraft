@@ -263,11 +263,11 @@ pub fn display(ui: &mut egui::Ui, rect: Rect, e: &Element, s: &Settings, p: &Pal
             (small, big, false, false)
         }
     };
-    // Layout editor → Text size: the answer and the line above it. At 100% the answer fills
-    // the height, so the slider only goes down from there.
-    let k = e.style.font_scale.clamp(0.3, 1.0);
-    // The line above shrinks half as fast, so it stays readable.
-    let small_size = ((rect.height() * 0.15).clamp(11.0, 26.0) * (0.5 + 0.5 * k)).max(10.0) * s.fonts.text_scale.min(1.5);
+    // Layout editor → Text size: the answer and the line above it.
+    let k = e.style.font_scale.clamp(0.3, 2.0);
+    // The line above shrinks half as fast, so it stays readable, and does not grow: above
+    // 100% the room goes to the answer.
+    let small_size = ((rect.height() * 0.15).clamp(11.0, 26.0) * (0.5 + 0.5 * k).min(1.0)).max(10.0) * s.fonts.text_scale.min(1.5);
     let top_used = if s.display.show_indicators { ind_size + 6.0 } else { 0.0 };
     let max_w = inner.width();
     if !small.is_empty() {
@@ -276,7 +276,18 @@ pub fn display(ui: &mut egui::Ui, rect: Rect, e: &Element, s: &Settings, p: &Pal
         painter.text(pos2(inner.right(), inner.top() + top_used), Align2::RIGHT_TOP, t, f, p.expr_text);
     }
     let room_h = inner.height() - top_used - small_size - 4.0;
-    let max_size = ((room_h * 0.92).clamp(12.0, 120.0) * k).max(9.0);
+    let room_top = inner.bottom() - room_h;
+    // The digits' line box and drawn part, at a size (the answer is placed by its digits, so
+    // a minus sign or an "e" does not move it).
+    let digits = |size: f32| {
+        let g = painter.layout_no_wrap("0123456789".into(), FontId::new(size, fam.clone()), ink);
+        (g.size().y, ink_rect(&g))
+    };
+    let digit_h = digits(100.0).1.map_or(0.75, |r| r.height() / 100.0).max(0.3);
+    // At 100% the line box fills the room. Bigger, the digits also take the empty part of
+    // their line under them, up to the whole height.
+    let fill = (room_h / digit_h).max(9.0);
+    let max_size = ((room_h * 0.92).clamp(12.0, 120.0) * k).min(fill).max(9.0);
     let min = s.display.min_text.min(max_size);
     let mut size = fit_size(&painter, &big, fam.clone(), max_size, max_w, min);
     let mut text = big.clone();
@@ -303,7 +314,17 @@ pub fn display(ui: &mut egui::Ui, rect: Rect, e: &Element, s: &Settings, p: &Pal
     }
     let color = if error { p.danger } else { ink };
     let big_resp_rect = Rect::from_min_max(pos2(inner.left(), inner.bottom() - size * 1.25), inner.max);
-    painter.text(pos2(inner.right(), inner.bottom()), Align2::RIGHT_BOTTOM, &text, FontId::new(size, fam), color);
+    // The line sits on the bottom; when its digits would reach into the line above, it moves
+    // down, at most until the digits touch the bottom.
+    let galley = painter.layout_no_wrap(text.clone(), FontId::new(size, fam.clone()), color);
+    let mut top = inner.bottom() - galley.size().y;
+    if let (line_h, Some(d)) = digits(size) {
+        let line_top = inner.bottom() - line_h;
+        let over = room_top - (line_top + d.top());
+        let slack = inner.bottom() - (line_top + d.bottom());
+        top += over.min(slack).max(0.0);
+    }
+    painter.galley(pos2(inner.right() - galley.size().x, top), galley, color);
 
     if interactive {
         let resp = ui.interact(rect, ui.scope_id().with("display"), egui::Sense::click());
