@@ -263,7 +263,11 @@ pub fn display(ui: &mut egui::Ui, rect: Rect, e: &Element, s: &Settings, p: &Pal
             (small, big, false, false)
         }
     };
-    let small_size = (rect.height() * 0.15).clamp(11.0, 26.0) * s.fonts.text_scale.min(1.5);
+    // Layout editor → Text size: the answer and the line above it. At 100% the answer fills
+    // the height, so the slider only goes down from there.
+    let k = e.style.font_scale.clamp(0.3, 1.0);
+    // The line above shrinks half as fast, so it stays readable.
+    let small_size = ((rect.height() * 0.15).clamp(11.0, 26.0) * (0.5 + 0.5 * k)).max(10.0) * s.fonts.text_scale.min(1.5);
     let top_used = if s.display.show_indicators { ind_size + 6.0 } else { 0.0 };
     let max_w = inner.width();
     if !small.is_empty() {
@@ -272,7 +276,7 @@ pub fn display(ui: &mut egui::Ui, rect: Rect, e: &Element, s: &Settings, p: &Pal
         painter.text(pos2(inner.right(), inner.top() + top_used), Align2::RIGHT_TOP, t, f, p.expr_text);
     }
     let room_h = inner.height() - top_used - small_size - 4.0;
-    let max_size = (room_h * 0.92).clamp(12.0, 120.0);
+    let max_size = ((room_h * 0.92).clamp(12.0, 120.0) * k).max(9.0);
     let min = s.display.min_text.min(max_size);
     let mut size = fit_size(&painter, &big, fam.clone(), max_size, max_w, min);
     let mut text = big.clone();

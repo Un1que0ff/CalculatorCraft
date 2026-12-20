@@ -615,7 +615,10 @@ pub fn properties(ui: &mut Ui, layout: &mut Layout, ed: &mut Editor, p: &Palette
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.label("Text size");
-            crate::widgets::slider(ui, p, &mut e.style.font_scale, 0.3..=3.0, 0.05, |v| format!("{:.0}%", v * 100.0));
+            // The display's answer already fills its height at 100%.
+            let max = if matches!(e.kind, ElementKind::Display) { 1.0 } else { 3.0 };
+            e.style.font_scale = e.style.font_scale.min(max);
+            crate::widgets::slider(ui, p, &mut e.style.font_scale, 0.3..=max, 0.05, |v| format!("{:.0}%", v * 100.0));
         });
     }
     ui.add_space(6.0);
