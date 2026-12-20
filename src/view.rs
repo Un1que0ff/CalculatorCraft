@@ -53,7 +53,7 @@ fn fit_size(painter: &Painter, text: &str, family: egui::FontFamily, size: f32, 
 }
 
 /// The drawn part of the letters (not the line box), relative to the galley's top-left.
-fn ink_rect(galley: &Galley) -> Option<Rect> {
+pub(crate) fn ink_rect(galley: &Galley) -> Option<Rect> {
     let mut out: Option<Rect> = None;
     for placed in &galley.rows {
         for g in &placed.row.glyphs {
@@ -84,8 +84,8 @@ fn centered_text(painter: &Painter, center: Pos2, text: &str, font: FontId, colo
     painter.galley(center - galley.size() / 2.0 - vec2(0.0, dy), galley, color);
 }
 
-/// An icon with its drawn shape centred on `center`. Not the line box: Phosphor lifts its
-/// icons by a tenth of their size so they sit right inside text, which puts a lone icon high.
+/// An icon with its drawn shape centred on `center` (to the pixel, whatever the icon's
+/// own shape), not its line box.
 pub fn centered_icon(painter: &Painter, center: Pos2, glyph: char, font: FontId, color: Color32) {
     let galley = painter.layout_no_wrap(glyph.to_string(), font, color);
     let mid = ink_rect(&galley).map_or(galley.size() / 2.0, |r| r.center().to_vec2());

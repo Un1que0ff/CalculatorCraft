@@ -1,6 +1,6 @@
 [package]
 name = "calculatorcraft"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2024"
 description = "Open source calculator: scientific, medical, units, sizes, currency and crypto"
 license = "MIT"
@@ -18,6 +18,8 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 eframe = { version = "0.38", features = ["glow"] }
 egui-phosphor = { version = "0.15", features = ["bold", "fill", "light", "thin"] }
 fontdb = "0.24"
+# Font metrics for centring text and icons (the same version egui uses).
+skrifa = { version = "0.49", default-features = false, features = ["std"] }
 raw-window-handle = "0.6"
 rfd = "0.18"
 serde = { version = "1.0.230", features = ["derive"] }
